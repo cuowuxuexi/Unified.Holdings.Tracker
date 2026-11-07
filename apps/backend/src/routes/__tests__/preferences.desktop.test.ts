@@ -40,7 +40,14 @@ describe('desktop preferences', () => {
       holdingsOrder: [],
       marketOrder: [],
       background: 'mountain',
+      note: '',
     });
+    expect(
+      parseDesktopPayload({ ...validPayload, note: '北冥有鱼' })?.note
+    ).toBe('北冥有鱼');
+    expect(
+      parseDesktopPayload({ ...validPayload, note: 'x'.repeat(201) })
+    ).toBeNull();
     expect(
       parseDesktopPayload({ ...validPayload, background: 'aurora' })?.background
     ).toBe('aurora');

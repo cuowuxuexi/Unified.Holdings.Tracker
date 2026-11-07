@@ -534,6 +534,51 @@
         border-radius: 6px;
         margin-bottom: 6px;
       }
+
+      /* 便签：与 #canvas 同坐标的独立层，双击隐藏面板时不跟着隐藏；
+         放在屏幕最下方、大盘卡片下面的海面上，与内容区同宽居中，两种状态下都不压内容 */
+      #pin {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1440px;
+        height: 900px;
+        pointer-events: none;
+      }
+      #note {
+        position: absolute;
+        left: 250px;
+        right: 44px;
+        bottom: 12px;
+        display: flex;
+        justify-content: center;
+      }
+      /* 卡片底边 796 到画布底边之间只有一行大字的高度 */
+      #noteText {
+        max-width: 100%;
+        max-height: 80px;
+        overflow: hidden;
+        padding: 4px 18px;
+        border: 1px dashed rgba(255, 255, 255, 0.38);
+        border-radius: 12px;
+        font-family: KaiTi, STKaiti, 'Microsoft YaHei UI', serif;
+        line-height: 1.3;
+        letter-spacing: 2px;
+        color: #fff;
+        white-space: pre-wrap;
+        word-break: break-all;
+        /* 黑描边（四向 1px）+ 柔光，压在亮的晚霞上也看得清 */
+        text-shadow:
+          1px 1px 0 rgba(0, 0, 0, 0.5),
+          -1px -1px 0 rgba(0, 0, 0, 0.5),
+          1px -1px 0 rgba(0, 0, 0, 0.5),
+          -1px 1px 0 rgba(0, 0, 0, 0.5),
+          0 2px 12px rgba(0, 0, 0, 0.55);
+      }
+      #noteText:empty::before {
+        content: '用桌面「改便签」写一句';
+        color: var(--muted);
+      }
     </style>
   </head>
   <body>
@@ -615,11 +660,15 @@
         </div>
       </div>
     </div>
+    <div id="pin">
+      <div id="note"><div id="noteText"></div></div>
+    </div>
     <script>
       const API = '/api';
       const PORTFOLIO = '2026投资组合';
       const FAST_MS = 30 * 1000; // 持仓、行情、分时
       const SLOW_MS = 60 * 60 * 1000; // 收益曲线、迷你走势、栏目名单
+      const NOTE_MS = 5 * 1000; // 便签
 
       const $ = (id) => document.getElementById(id);
       const api = async (path, init) => {
@@ -654,6 +703,7 @@
           holdingsOrder: [],
           marketOrder: [],
           background: 'mountain',
+          note: '',
         },
         sayings: null, // { source, items }，来自 /api/preferences/quotes
         selected: null, // 选中的代码：曲线区显示其当日分时
@@ -1531,12 +1581,34 @@
 
       $('bgBtn').addEventListener('click', openPicker);
 
+      // 双击切换：dblclick 为主；另按「500ms 内两次松开」补判——别的窗口有焦点时，
+      // Lively 会吞掉第一次按下，页面只收到一个孤立的 pointerup 加一次完整点击。
+      // 两路可能同时命中、Lively 也可能重复转发，600ms 内只切换一次。
+      // 时间统一用 performance.now()，不依赖转发事件自带的 timeStamp
+      let lastUp = 0;
+      let lastToggle = -Infinity;
+      const skipToggle = (e) =>
+        !document.body.classList.contains('bare') &&
+        e.target.closest('.panel, .eye');
+      const toggleBare = () => {
+        const now = performance.now();
+        lastUp = 0;
+        if (now - lastToggle < 600) return;
+        lastToggle = now;
+        document.body.classList.toggle('bare');
+      };
       document.addEventListener('dblclick', (e) => {
-        if (document.body.classList.contains('bare')) {
-          document.body.classList.remove('bare');
-        } else if (!e.target.closest('.panel, .eye')) {
-          document.body.classList.add('bare');
+        if (!skipToggle(e)) toggleBare();
+      });
+      document.addEventListener('pointerup', (e) => {
+        if (e.button !== 0) return;
+        if (skipToggle(e)) {
+          lastUp = 0;
+          return;
         }
+        const now = performance.now();
+        if (now - lastUp < 500) toggleBare();
+        else lastUp = now;
       });
 
       $('eye').addEventListener('click', () => {
@@ -1688,7 +1760,35 @@
           holdingsOrder: prefs.holdingsOrder,
           marketOrder: prefs.marketOrder,
           background,
+          note: prefs.note ?? '',
         };
+        renderNote();
+      }
+
+      // ---------- 便签 ----------
+      const noteText = $('noteText');
+      function renderNote() {
+        noteText.textContent = state.prefs.note;
+        // 一行放不下就逐级缩字号，缩到 24 仍放不下再截断
+        let size = 34;
+        noteText.style.fontSize = `${size}px`;
+        while (noteText.scrollHeight > noteText.clientHeight + 1 && size > 24) {
+          noteText.style.fontSize = `${--size}px`;
+        }
+      }
+      // 壁纸层拿不到键盘焦点，便签只显示；编辑走桌面「改便签」快捷方式，
+      // 这里每 5 秒只同步便签，改完很快就能看到
+      async function pollNote() {
+        try {
+          const prefs = await api('/preferences/desktop');
+          const note = prefs.note ?? '';
+          if (prefs.exists && note !== state.prefs.note) {
+            state.prefs.note = note;
+            renderNote();
+          }
+        } catch (e) {
+          /* 同步失败保留上次内容 */
+        }
       }
 
       async function init() {
@@ -1708,6 +1808,7 @@
         await slow();
         setInterval(fast, FAST_MS);
         setInterval(slow, SLOW_MS);
+        setInterval(pollNote, NOTE_MS);
       }
 
       // ---------- 语录轮播 ----------
@@ -1801,7 +1902,8 @@
 
       function fit() {
         const s = Math.min(innerWidth / 1440, innerHeight / 900);
-        $('canvas').style.transform = `translate(-50%, -50%) scale(${s})`;
+        $('canvas').style.transform = $('pin').style.transform =
+          `translate(-50%, -50%) scale(${s})`;
         drawBackground();
       }
 

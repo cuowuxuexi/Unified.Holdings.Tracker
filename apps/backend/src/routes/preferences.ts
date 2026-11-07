@@ -7,6 +7,7 @@ const QUOTES_KEY = 'quotes';
 const MAX_ORDER_LENGTH = 200;
 const MAX_QUOTES = 500;
 const MAX_QUOTE_LENGTH = 500;
+const MAX_NOTE_LENGTH = 200;
 
 export type WatchlistIndexItem = {
   code: string;
@@ -46,6 +47,7 @@ export type DesktopPayload = {
   holdingsOrder: string[];
   marketOrder: string[];
   background: string; // 背景主题 id，由 desktop.html 定义
+  note: string; // 便签，两种显示状态都常驻；空串表示没有
 };
 
 const DEFAULT_DESKTOP_BACKGROUND = 'mountain';
@@ -168,13 +170,16 @@ const isCodeList = (value: unknown): value is string[] =>
 
 export const parseDesktopPayload = (value: unknown): DesktopPayload | null => {
   if (!isRecord(value)) return null;
-  const { hideAmounts, holdingsOrder, marketOrder, background } = value;
+  const { hideAmounts, holdingsOrder, marketOrder, background, note } = value;
   if (
     typeof hideAmounts !== 'boolean' ||
     !isCodeList(holdingsOrder) ||
     !isCodeList(marketOrder) ||
     (background !== undefined &&
-      (typeof background !== 'string' || !/^[a-z0-9-]{1,32}$/.test(background)))
+      (typeof background !== 'string' ||
+        !/^[a-z0-9-]{1,32}$/.test(background))) ||
+    (note !== undefined &&
+      (typeof note !== 'string' || note.length > MAX_NOTE_LENGTH))
   ) {
     return null;
   }
@@ -183,6 +188,7 @@ export const parseDesktopPayload = (value: unknown): DesktopPayload | null => {
     holdingsOrder,
     marketOrder,
     background: background ?? DEFAULT_DESKTOP_BACKGROUND,
+    note: note ?? '',
   };
 };
 
