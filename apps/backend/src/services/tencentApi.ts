@@ -36,7 +36,8 @@ function parseQuoteLine(line: string): Quote | null {
   const parts = line.split('=');
   if (parts.length < 2) return null;
 
-  const codeWithPrefix = parts[0].replace('v_', '').trim(); // 如 sh600519, hk00700, usAAPL
+  // 如 sh600519, hk00700, usAAPL；港股实时行情返回 v_r_hk00700，去掉 r_ 还原代码
+  const codeWithPrefix = parts[0].replace('v_', '').replace(/^r_/, '').trim();
   const dataString = parts[1].replace(/"/g, '').trim(); // 去掉引号
   const dataParts = dataString.split('~');
 
@@ -270,7 +271,10 @@ export async function fetchQuotes(codes: string[]): Promise<Quote[]> {
     `[fetchQuotes] 缓存命中: ${cachedQuotes.length}, 需要请求: ${uncachedCodes.length}`
   );
 
-  const query = uncachedCodes.join(',');
+  // 港股 hk00700 是 15 分钟延时行情，r_hk00700 才是实时（字段排布相同）
+  const query = uncachedCodes
+    .map((code) => (code.startsWith('hk') ? `r_${code}` : code))
+    .join(',');
   const url = `${TENCENT_QUOTE_URL}${query}`;
   console.log(`[fetchQuotes] Fetching URL: ${url}`);
 
