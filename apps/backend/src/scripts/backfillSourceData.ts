@@ -2103,8 +2103,9 @@ async function planYieldCurve(
     const targets = countries.flatMap((country) =>
       tenors.map((tenor) => {
         const row = existing.get(yieldCurveKey(date, country, tenor));
+        // 07:10 抓取时美债常未出值，写成 MISSING；空值行视为缺失，后续调度重抓覆盖
         return {
-          status: row ? 'existing' : 'missing',
+          status: row && row.yieldPercent !== null ? 'existing' : 'missing',
           key: yieldCurveKey(date, country, tenor),
           date,
           attributes: {

@@ -1367,6 +1367,85 @@ describe('backfillSourceData runner', () => {
     expect(getBackfillSourceDataExitCode(report)).toBe(0);
   });
 
+  it('refetches yield_curve rows stored as MISSING and overwrites them', async () => {
+    const prisma = createPrismaMock();
+    const sourceTime = new Date('2026-11-05T23:10:18.000Z');
+    const stored = (['CN', 'US'] as const).flatMap((country) =>
+      ['2Y', '5Y', '10Y', '30Y'].map((tenor) => ({
+        date: '2026-11-05',
+        country,
+        tenor,
+        sourceId: 'akshare-yield-curve',
+        status: country === 'CN' ? 'SUCCESS' : 'MISSING',
+        yieldPercent: country === 'CN' ? 1.6 : null,
+        sourceTime,
+        errorSummary:
+          country === 'CN' ? null : `Missing US ${tenor} yield curve value`,
+      }))
+    );
+    (prisma.yieldCurveSnapshot.findMany as jest.Mock).mockResolvedValue(stored);
+    const yieldCurveGateway = {
+      execute: jest.fn().mockResolvedValue({
+        sourceId: 'akshare-yield-curve',
+        data: stored.map((row) => ({
+          date: row.date,
+          country: row.country,
+          tenor: row.tenor,
+          yieldPercent: row.country === 'CN' ? 1.6 : 4.84,
+          sourceTime: '2026-11-09T01:40:00.000Z',
+          status: 'SUCCESS',
+          errorSummary: null,
+        })),
+      }),
+    };
+    const report = await runBackfillSourceData(
+      {
+        dryRun: true,
+        write: true,
+        portfolioId: 'portfolio-2026',
+        dateFrom: '2026-11-05',
+        dateTo: '2026-11-05',
+        domains: ['yield_curve'],
+        maxRows: 64,
+        failOnMissingConfig: false,
+        allowIsolatedWrite: true,
+        allowFactWrite: true,
+        allowSourceFetch: true,
+        confirmIsolatedDb: 'blocked-domains.db',
+      },
+      {
+        prisma,
+        env: {
+          DATABASE_URL:
+            'file:/mnt/d/cxks/任务工作台/T0425-UHT投资数据中台优化提案/scratch/blocked-domains.db',
+        },
+        yieldCurveGateway,
+      }
+    );
+
+    expect(yieldCurveGateway.execute).toHaveBeenCalledWith({
+      asOfDate: '2026-11-05',
+    });
+    expect(prisma.yieldCurveSnapshot.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          date_country_tenor_sourceId: {
+            date: '2026-11-05',
+            country: 'US',
+            tenor: '10Y',
+            sourceId: 'akshare-yield-curve',
+          },
+        },
+        update: expect.objectContaining({
+          yieldPercent: 4.84,
+          status: 'SUCCESS',
+          errorSummary: null,
+        }),
+      })
+    );
+    expect(getBackfillSourceDataExitCode(report)).toBe(0);
+  });
+
   it('fails closed when DATABASE_URL is outside the configured isolated root', async () => {
     const prisma = createPrismaMock();
     const report = await runBackfillSourceData(
