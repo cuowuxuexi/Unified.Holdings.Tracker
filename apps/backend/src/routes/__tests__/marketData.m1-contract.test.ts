@@ -6,11 +6,15 @@ import {
   fetchKline,
   fetchIntraday,
 } from '../../services/tencentApi';
+import { fetchAshareIpos } from '../../services/ipoApi';
 
 jest.mock('../../services/tencentApi', () => ({
   fetchQuotes: jest.fn(),
   fetchKline: jest.fn(),
   fetchIntraday: jest.fn(),
+}));
+jest.mock('../../services/ipoApi', () => ({
+  fetchAshareIpos: jest.fn(),
 }));
 
 function createTestApp() {
@@ -176,5 +180,38 @@ describe('market data M1 contract', () => {
     expect(invalid.status).toBe(400);
     expect(invalid.body.errors[0].code).toBe('invalid_code');
     expect(fetchIntraday).not.toHaveBeenCalled();
+  });
+
+  it('returns A-share IPO calendar from /api/market/ipo', async () => {
+    (fetchAshareIpos as jest.Mock).mockResolvedValue({
+      today: '2026-12-08',
+      updatedAt: '2026-12-08T07:00:00.000Z',
+      stale: false,
+      items: [
+        {
+          secucode: '301639.SZ',
+          code: '301639',
+          applyCode: '301639',
+          name: '优邦科技',
+          board: 'chinext',
+          boardLabel: '创业板',
+          applyDate: '2026-12-10',
+          payDate: '2026-12-14',
+          listingDate: null,
+          issuePrice: null,
+          issuePe: null,
+          industryPe: 52.31,
+          applyUpperShares: 6500,
+          topMarketCapWan: 6.5,
+          cashFreeze: false,
+        },
+      ],
+    });
+
+    const response = await request(createTestApp()).get('/api/market/ipo');
+    expect(response.status).toBe(200);
+    expect(fetchAshareIpos).toHaveBeenCalledTimes(1);
+    expect(response.body.today).toBe('2026-12-08');
+    expect(response.body.items[0].name).toBe('优邦科技');
   });
 });

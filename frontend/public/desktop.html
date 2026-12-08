@@ -274,24 +274,272 @@
         cursor: pointer;
         padding: 3px 10px;
         border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .tab:hover {
+        color: var(--sub);
+        background: rgba(255, 255, 255, 0.06);
       }
       .tab.on {
         color: var(--text);
-        background: rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.12);
       }
       .tab .x {
-        margin-left: 6px;
+        margin-left: 2px;
         opacity: 0.6;
+      }
+      .tab-badge {
+        font-size: 10.5px;
+        letter-spacing: 0;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+      .tab-badge.today {
+        color: #fff;
+        background: var(--up);
+      }
+      .tab-badge.pay {
+        color: #1a1204;
+        background: #f5b942;
       }
       .chart .val {
         font-size: 24px;
         font-weight: 600;
         text-align: right;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
       }
       .chart .val small {
         font-size: 13px;
         font-weight: 500;
         margin-left: 8px;
+      }
+      .ipo-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .ipo-alert {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .ipo-alert i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .ipo-alert.today {
+        color: #ffd9d6;
+        background: rgba(255, 91, 79, 0.24);
+        border: 1px solid rgba(255, 91, 79, 0.45);
+      }
+      .ipo-alert.today i {
+        background: var(--up);
+        box-shadow: 0 0 8px var(--up);
+      }
+      .ipo-alert.pay {
+        color: #ffe6b3;
+        background: rgba(245, 185, 66, 0.18);
+        border: 1px solid rgba(245, 185, 66, 0.4);
+      }
+      .ipo-alert.pay i {
+        background: #f5b942;
+      }
+      .ipo-next {
+        font-size: 12px;
+        color: var(--sub);
+        font-weight: 400;
+      }
+      .ipo-filter {
+        cursor: pointer;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .ipo-filter:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--text);
+      }
+      .ipo-filter.on {
+        color: var(--sub);
+        background: rgba(139, 155, 255, 0.14);
+        border-color: rgba(139, 155, 255, 0.35);
+      }
+      .ipo-view {
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        top: 52px;
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+      }
+      .ipo-view[hidden] {
+        display: none;
+      }
+      .ipo-note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .ipo-list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 4px;
+        overflow: hidden;
+      }
+      .ipo-row {
+        display: grid;
+        grid-template-columns: 102px 1fr 62px 92px 136px;
+        align-items: center;
+        gap: 8px;
+        height: 31px;
+        padding: 0 8px;
+        border-radius: 8px;
+        font-size: 13px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .ipo-row.colhead {
+        height: 16px;
+        padding: 0 8px;
+        background: transparent;
+        border-color: transparent;
+        font-size: 10.5px;
+        color: var(--muted);
+        letter-spacing: 0.8px;
+      }
+      .ipo-row.today {
+        background: rgba(255, 91, 79, 0.15);
+        border-color: rgba(255, 91, 79, 0.36);
+        box-shadow: inset 3px 0 0 var(--up);
+      }
+      .ipo-row.pay {
+        background: rgba(245, 185, 66, 0.12);
+        border-color: rgba(245, 185, 66, 0.32);
+        box-shadow: inset 3px 0 0 #f5b942;
+      }
+      .ipo-row.past {
+        opacity: 0.52;
+      }
+      .ipo-date {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .ipo-tag {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+      .ipo-tag.today {
+        color: #fff;
+        background: var(--up);
+      }
+      .ipo-tag.pay {
+        color: #1a1204;
+        background: #f5b942;
+      }
+      .ipo-tag.soon {
+        color: #dbe2ff;
+        background: rgba(139, 155, 255, 0.24);
+      }
+      .ipo-tag.past {
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .ipo-wk {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .ipo-name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .ipo-nm {
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ipo-cd {
+        font-size: 11.5px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      .ipo-bd {
+        font-size: 10px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        flex-shrink: 0;
+        letter-spacing: 0.5px;
+      }
+      .ipo-bd.sh_main,
+      .ipo-bd.sz_main {
+        color: #b7c8ff;
+        background: rgba(114, 146, 255, 0.2);
+      }
+      .ipo-bd.chinext {
+        color: #8bf0d0;
+        background: rgba(47, 208, 138, 0.16);
+      }
+      .ipo-bd.star {
+        color: #d6b6ff;
+        background: rgba(176, 124, 255, 0.2);
+      }
+      .ipo-bd.bse {
+        color: #f6cd7a;
+        background: rgba(245, 185, 66, 0.16);
+      }
+      .ipo-r {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .ipo-pe-hi {
+        color: #f6cd7a;
+      }
+      .ipo-sub {
+        font-size: 11.5px;
+        color: var(--sub);
+      }
+      .ipo-freeze {
+        font-size: 11.5px;
+        color: #f6cd7a;
+      }
+      .ipo-pay-now {
+        font-size: 11.5px;
+        color: #ffe09e;
+        font-weight: 600;
       }
       .chart svg {
         position: absolute;
@@ -634,6 +882,7 @@
             <div class="tabs" id="tabs"></div>
             <div class="val num" id="chartVal"></div>
           </div>
+          <div class="ipo-view" id="ipoView" hidden></div>
           <svg id="curve" preserveAspectRatio="none"></svg>
           <div id="ylabs"></div>
           <div class="axis" id="axis"></div>
@@ -690,6 +939,20 @@
           ? `${sign(v)}${(v / 1e4).toFixed(2)}万`
           : `${sign(v)}${money(v)}`;
       const MASK = '••••';
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            })[c]
+        );
+      const beijingToday = () =>
+        new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
 
       const state = {
         portfolioId: null,
@@ -698,6 +961,10 @@
         watch: [], // UHT「大盘」栏目里的代码，作为大盘默认顺序
         klines: {},
         series: [],
+        ipo: null, // { today, updatedAt, stale, items }，来自 /api/market/ipo
+        ipoError: false,
+        ipoShowBse: true, // 是否包含北交所（全额冻资）
+        heroTab: 'ipo', // 默认显示打新日历；可切换 'ipo' | 'ytd'
         prefs: {
           hideAmounts: false,
           holdingsOrder: [],
@@ -1379,15 +1646,222 @@
         );
       }
 
+      // ---------- 打新日历 ----------
+      const IPO_WEEKDAYS = [
+        '周日',
+        '周一',
+        '周二',
+        '周三',
+        '周四',
+        '周五',
+        '周六',
+      ];
+      const IPO_BOARD_SHORT = {
+        sh_main: '沪主',
+        sz_main: '深主',
+        chinext: '创业',
+        star: '科创',
+        bse: '北交',
+      };
+      const dateUtcMs = (ymd) => {
+        const [y, m, d] = ymd.split('-').map(Number);
+        return Date.UTC(y, m - 1, d);
+      };
+      const dayDiff = (a, b) =>
+        Math.round((dateUtcMs(a) - dateUtcMs(b)) / 864e5);
+      const weekdayOf = (ymd) =>
+        IPO_WEEKDAYS[new Date(dateUtcMs(ymd)).getUTCDay()];
+
+      function ipoFilteredItems() {
+        const items = state.ipo?.items ?? [];
+        return state.ipoShowBse ? items : items.filter((x) => !x.cashFreeze);
+      }
+
+      function ipoSummary() {
+        const today = state.ipo?.today || beijingToday();
+        const items = ipoFilteredItems();
+        const todayApply = items.filter((x) => x.applyDate === today);
+        const todayPay = items.filter(
+          (x) => x.applyDate < today && x.payDate === today
+        );
+        const upcoming = items.filter((x) => x.applyDate > today);
+        const pendingPay = items.filter(
+          (x) => x.applyDate < today && x.payDate && x.payDate > today
+        );
+        return { today, items, todayApply, todayPay, upcoming, pendingPay };
+      }
+
+      function renderIpo() {
+        const view = $('ipoView');
+        if (!state.ipo) {
+          view.hidden = true;
+          setChart({
+            val: `<div class="ipo-meta"><span class="ipo-filter ${state.ipoShowBse ? 'on' : ''}" data-ipo-bse>${state.ipoShowBse ? '含北交' : '仅沪深'}</span></div>`,
+            empty: state.ipoError
+              ? '打新日历获取失败，稍后自动重试'
+              : '打新日历加载中…',
+          });
+          return;
+        }
+
+        const { today, items, todayApply, todayPay, upcoming, pendingPay } =
+          ipoSummary();
+        const activeRows = [
+          ...todayApply.map((item) => ({ item, kind: 'today' })),
+          ...todayPay.map((item) => ({ item, kind: 'pay' })),
+          ...upcoming.map((item) => ({ item, kind: 'upcoming' })),
+          ...pendingPay.map((item) => ({ item, kind: 'pending_pay' })),
+        ];
+
+        const showingRecentFallback = activeRows.length === 0;
+        const rows = showingRecentFallback
+          ? [...items]
+              .filter((x) => x.applyDate < today)
+              .slice(-3)
+              .reverse()
+              .map((item) => ({ item, kind: 'past' }))
+          : activeRows.slice(0, 4);
+
+        const extraSuffix =
+          !showingRecentFallback && activeRows.length > rows.length
+            ? ` · 共${activeRows.length}只`
+            : '';
+
+        let statusHtml = '<span class="ipo-next">近期暂无待申购</span>';
+        if (todayApply.length > 0) {
+          statusHtml = `<span class="ipo-alert today"><i></i>今日申购 ${todayApply.length} 只 · 09:30-15:00</span>`;
+        } else if (todayPay.length > 0) {
+          statusHtml = `<span class="ipo-alert pay"><i></i>今日缴款 ${todayPay.length} 只 · 16:00前</span>`;
+        } else if (upcoming.length > 0) {
+          const next = upcoming[0];
+          const d = dayDiff(next.applyDate, today);
+          const rel = d === 1 ? '明天' : d === 2 ? '后天' : `${d}天后`;
+          statusHtml = `<span class="ipo-next">下只 ${rel} · ${esc(next.name)}${extraSuffix}</span>`;
+        }
+        const filterHtml = `<span class="ipo-filter ${state.ipoShowBse ? 'on' : ''}" data-ipo-bse>${state.ipoShowBse ? '含北交' : '仅沪深'}</span>`;
+
+        setChart({
+          val: `<div class="ipo-meta">${statusHtml}${filterHtml}</div>`,
+        });
+
+        const renderRow = ({ item, kind }) => {
+          const rowCls =
+            kind === 'today'
+              ? 'today'
+              : kind === 'pay'
+                ? 'pay'
+                : kind === 'past'
+                  ? 'past'
+                  : '';
+          let dateCell = '';
+          if (kind === 'today') {
+            dateCell = `<span class="ipo-tag today">今日</span><span class="num">${item.applyDate.slice(5)}</span>`;
+          } else if (kind === 'pay') {
+            dateCell = `<span class="ipo-tag pay">缴款</span><span class="num">${item.payDate.slice(5)}</span>`;
+          } else if (kind === 'pending_pay') {
+            dateCell = `<span class="ipo-tag past">待缴</span><span class="num">${item.payDate.slice(5)}</span>`;
+          } else if (kind === 'past') {
+            dateCell = `<span class="ipo-tag past">已截</span><span class="num">${item.applyDate.slice(5)}</span>`;
+          } else {
+            const d = dayDiff(item.applyDate, today);
+            if (d === 1) {
+              dateCell = `<span class="ipo-tag soon">明天</span><span class="num">${item.applyDate.slice(5)}</span>`;
+            } else if (d === 2) {
+              dateCell = `<span class="ipo-tag soon">后天</span><span class="num">${item.applyDate.slice(5)}</span>`;
+            } else {
+              dateCell = `<span class="num">${item.applyDate.slice(5)}</span><span class="ipo-wk">${weekdayOf(item.applyDate)}</span>`;
+            }
+          }
+
+          const bdText = IPO_BOARD_SHORT[item.board] || item.boardLabel;
+          const priceCell =
+            item.issuePrice != null
+              ? item.issuePrice.toFixed(2)
+              : '<span class="flat">待定价</span>';
+
+          const peHi =
+            item.issuePe != null &&
+            item.industryPe != null &&
+            item.issuePe > item.industryPe;
+          const peLeft =
+            item.issuePe != null
+              ? `<span class="${peHi ? 'ipo-pe-hi' : ''}">${item.issuePe.toFixed(1)}</span>`
+              : '<span class="flat">--</span>';
+          const peRight =
+            item.industryPe != null
+              ? item.industryPe.toFixed(1)
+              : '<span class="flat">--</span>';
+          const peCell =
+            item.issuePe == null && item.industryPe == null
+              ? '<span class="flat">--</span>'
+              : `${peLeft} / ${peRight}`;
+
+          let infoCell = '';
+          if (kind === 'pay') {
+            infoCell = '<span class="ipo-pay-now">16:00前查签缴款</span>';
+          } else if (kind === 'pending_pay') {
+            infoCell = `<span class="ipo-sub">${item.payDate.slice(5)} 缴款</span>`;
+          } else if (item.cashFreeze) {
+            infoCell = '<span class="ipo-freeze">全额冻资 · 需现金</span>';
+          } else {
+            const capText =
+              item.topMarketCapWan != null
+                ? `顶格${item.topMarketCapWan}万`
+                : '市值申购';
+            const payText = item.payDate
+              ? ` · ${+item.payDate.slice(8)}日缴`
+              : '';
+            infoCell = `<span class="ipo-sub">${capText}${payText}</span>`;
+          }
+
+          return `<div class="ipo-row ${rowCls}">
+            <div class="ipo-date">${dateCell}</div>
+            <div class="ipo-name">
+              <span class="ipo-nm">${esc(item.name)}</span>
+              <span class="ipo-cd num">${esc(item.applyCode)}</span>
+              <span class="ipo-bd ${esc(item.board)}">${esc(bdText)}</span>
+            </div>
+            <div class="ipo-r num">${priceCell}</div>
+            <div class="ipo-r num">${peCell}</div>
+            <div class="ipo-r num">${infoCell}</div>
+          </div>`;
+        };
+
+        const note = showingRecentFallback
+          ? '<div class="ipo-note">近期暂无待申购新股 · 最近发行记录</div>'
+          : '';
+
+        view.hidden = false;
+        view.innerHTML =
+          note +
+          `<div class="ipo-row colhead"><div>申购日</div><div>新股 · 申购代码</div><div class="ipo-r">发行价</div><div class="ipo-r">发行 / 行业PE</div><div class="ipo-r">市值 / 缴款</div></div>` +
+          `<div class="ipo-list">${rows.map(renderRow).join('')}</div>`;
+      }
+
       function renderChart() {
         const sel = state.selected;
+        const { todayApply, todayPay } = ipoSummary();
+        const ipoBadge =
+          todayApply.length > 0
+            ? `<span class="tab-badge today">今日${todayApply.length}</span>`
+            : todayPay.length > 0
+              ? `<span class="tab-badge pay">缴款${todayPay.length}</span>`
+              : '';
         $('tabs').innerHTML =
-          `<span class="tab ${sel ? '' : 'on'}" data-tab="ytd">今年收益</span>` +
+          `<span class="tab ${!sel && state.heroTab === 'ipo' ? 'on' : ''}" data-tab="ipo">打新日历${ipoBadge}</span>` +
+          `<span class="tab ${!sel && state.heroTab === 'ytd' ? 'on' : ''}" data-tab="ytd">今年收益</span>` +
           (sel
-            ? `<span class="tab on" data-tab="close">${nameOf(sel)} · 分时<span class="x">✕</span></span>`
+            ? `<span class="tab on" data-tab="close">${esc(nameOf(sel))} · 分时<span class="x">✕</span></span>`
             : '');
-        if (sel) renderIntraday();
-        else renderCurve();
+        if (sel) {
+          $('ipoView').hidden = true;
+          renderIntraday();
+        } else if (state.heroTab === 'ipo') {
+          renderIpo();
+        } else {
+          $('ipoView').hidden = true;
+          renderCurve();
+        }
       }
 
       function setChart({
@@ -1618,8 +2092,27 @@
       });
 
       $('tabs').addEventListener('click', (e) => {
-        if (e.target.closest('[data-tab]') && state.selected)
-          select(state.selected);
+        const tab = e.target.closest('[data-tab]');
+        if (!tab) return;
+        const kind = tab.dataset.tab;
+        if (kind === 'close') {
+          if (state.selected) select(state.selected);
+          return;
+        }
+        state.heroTab = kind;
+        if (state.selected) {
+          state.selected = null;
+          state.intraday = null;
+          renderAll();
+        } else {
+          renderChart();
+        }
+      });
+
+      $('chartVal').addEventListener('click', (e) => {
+        if (!e.target.closest('[data-ipo-bse]')) return;
+        state.ipoShowBse = !state.ipoShowBse;
+        renderChart();
       });
 
       document.addEventListener('pointerdown', (e) => {
@@ -1693,10 +2186,21 @@
         }
       }
 
+      async function loadIpo() {
+        try {
+          state.ipo = await api('/market/ipo');
+          state.ipoError = false;
+        } catch (e) {
+          state.ipoError = !state.ipo;
+        }
+        if (!state.drag) renderChart();
+      }
+
       async function slow() {
         try {
           await loadWatch();
           await loadQuotes();
+          await loadIpo();
           const h = await api(
             `/portfolio/${state.portfolioId}/history-context?year=${new Date().getFullYear()}`
           );
@@ -1734,6 +2238,7 @@
           state.stats = stats;
           for (const q of quotes) state.quotes[q.code] = q;
           if (!state.drag) renderAll();
+          if (state.ipo && state.ipo.today !== beijingToday()) loadIpo();
           setStatus(
             `更新于 ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`
           );
@@ -1804,6 +2309,7 @@
           return;
         }
         renderEye();
+        void loadIpo();
         await fast();
         await slow();
         setInterval(fast, FAST_MS);

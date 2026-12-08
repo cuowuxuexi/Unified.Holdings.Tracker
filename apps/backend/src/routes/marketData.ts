@@ -1,5 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { fetchQuotes, fetchKline, fetchIntraday } from '../services/tencentApi';
+import { fetchAshareIpos } from '../services/ipoApi';
 import { Quote, KlinePoint } from '../types';
 
 const router = Router();
@@ -456,6 +457,16 @@ router.get(
       currentPrice: quote?.currentPrice ?? null,
       changePercent: quote?.changePercent ?? null,
     });
+  })
+);
+
+// GET /api/market/ipo
+// A股新股申购日历（东方财富公开数据源，后端缓存 15 分钟），桌面看板使用
+router.get(
+  '/ipo',
+  asyncHandler(async (_req: Request, res: Response): Promise<void> => {
+    const calendar = await fetchAshareIpos();
+    res.json(calendar);
   })
 );
 
